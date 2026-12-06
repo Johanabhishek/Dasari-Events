@@ -1,0 +1,50 @@
+{
+  "typography": {
+    "headings": "Playfair Display, serif",
+    "body": "Inter, sans-serif",
+    "accent": "Cormorant Garamond, serif"
+  },
+  "colors": {
+    "primary": "#D4AF37",
+    "secondary": "#C5A059",
+    "background": "#0B0B0B",
+    "card_background": "#141414",
+    "warm_ivory": "#F9F6F0",
+    "charcoal": "#1A1A1A",
+    "gold_accent": "#E6C567",
+    "muted_gold": "#997A2A"
+  },
+  "visual_enhancers": {
+    "glass_blur": "backdrop-blur-xl",
+    "borders": "1px solid rgba(212, 175, 55, 0.2)",
+    "shadows": "0 20px 50px rgba(0,0,0,0.8)",
+    "texture": "subtle gold grain noise overlay"
+  },
+  "grids": {
+    "bento_home": "grid grid-cols-1 md:grid-cols-12 gap-6",
+    "services_grid": "grid grid-cols-1 md:grid-cols-3 gap-8",
+    "gallery_grid": "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+  },
+  "layouts": {
+    "container_max": "max-w-7xl mx-auto px-6 lg:px-12",
+    "section_spacing": "py-24 lg:py-32"
+  },
+  "motion": {
+    "library": "framer-motion",
+    "smooth_scroll": "lenis",
+    "reveal": "staggered line-by-line mask reveal with fade in"
+  },
+  "accessibility": {
+    "apca_contrast": "High contrast gold and ivory on deep black",
+    "data_testids_mandatory": true
+  },
+  "media": {
+    "hero_image": "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=2000&q=80",
+    "wedding_planner": "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1200&q=80",
+    "gallery_placeholder_1": "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1000&q=80",
+    "gallery_placeholder_2": "https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=1000&q=80",
+    "gallery_placeholder_3": "https://images.unsplash.com/photo-1545232979-fbf502c9f399?auto=format&fit=crop&w=1000&q=80",
+    "gallery_placeholder_4": "https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1000&q=80"
+  },
+  "instructions_to_main_agent": "Build an award-winning Awwwards Site-of-the-Day level event management website for 'Dasari Events' with motto 'We tackle every detail'. Use black, gold (#D4AF37), and warm ivory (#F9F6F0) romantic aesthetic. Provide a stunning homepage with a large kinetic hero, signature masked line-by-line reveal, wedding planner highlight, bento grid of services, slow editorial marquee, and interactive consultation booking form. Also include dedicated Services and Gallery pages with gorgeous filtered celebration showcases and interactive inquiry modal/form. Ensure every interactive element has a data-testid attribute for robust automated testing."
+}
