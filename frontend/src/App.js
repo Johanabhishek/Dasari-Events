@@ -1,12 +1,20 @@
 import { useEffect, useState } from "react";
 import "@/App.css";
 import { BrowserRouter, Link, Route, Routes, useLocation } from "react-router-dom";
-import axios from "axios";
-import { ArrowUpRight, ChevronDown, Menu, Sparkles, X } from "lucide-react";
+import { ArrowUpRight, ChevronDown, MapPin, Menu, MessageCircle, Phone, Sparkles, X } from "lucide-react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import Lenis from "lenis";
-const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+
+const CONTACT = {
+  phoneDisplay: "+91 88855 88119",
+  phoneHref: "tel:+918885588119",
+  whatsappHref:
+    "https://wa.me/918885588119?text=Hello%20Dasari%20Events%2C%20I%20would%20like%20to%20discuss%20an%20upcoming%20celebration.",
+  address: "Netaji Nagar 4th Street, Nellore",
+};
+
 const images = {
+  logo: "/dasari-logo.jpg",
   hero: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=2000&q=85",
   planner: "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1200&q=85",
   gallery: [
@@ -16,35 +24,461 @@ const images = {
     "https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1000&q=85",
   ],
 };
+
 const services = [
   ["01", "The Full Story", "End-to-end planning for celebrations that feel entirely, unmistakably yours."],
   ["02", "The Gather", "Atmosphere, tablescapes, florals and all the little details guests remember."],
   ["03", "The Grand Gesture", "The moment-making: entrances, reveals and a room that takes its breath away."],
 ];
+
 function useLenis() {
   useEffect(() => {
     const lenis = new Lenis({ duration: 1.15, smoothWheel: true });
     let frame;
-    const raf = (time) => { lenis.raf(time); frame = requestAnimationFrame(raf); };
+    const raf = (time) => {
+      lenis.raf(time);
+      frame = requestAnimationFrame(raf);
+    };
     frame = requestAnimationFrame(raf);
-    return () => { cancelAnimationFrame(frame); lenis.destroy(); };
+    return () => {
+      cancelAnimationFrame(frame);
+      lenis.destroy();
+    };
   }, []);
 }
-function Nav() {
-  const [open, setOpen] = useState(false); const location = useLocation();
-  const links = [["Services", "/services"], ["Gallery", "/gallery"], ["Contact", "/#contact"]];
-  return <header className="site-nav" data-testid="site-navigation"><Link to="/" className="wordmark" data-testid="brand-home-link"><span>Dasari</span><small>Events</small></Link><nav className={open ? "nav-links is-open" : "nav-links"} data-testid="desktop-navigation">{links.map(([label, href]) => <Link key={label} to={href} onClick={() => setOpen(false)} className={location.pathname === href ? "active" : ""} data-testid={`nav-${label.toLowerCase()}-link`}>{label}</Link>)}<Link to="/#contact" onClick={() => setOpen(false)} className="nav-cta" data-testid="nav-consultation-link">Plan your moment <ArrowUpRight size={15} /></Link></nav><button className="menu-button" onClick={() => setOpen(!open)} aria-label="Toggle menu" data-testid="mobile-menu-button">{open ? <X /> : <Menu />}</button></header>;
+
+function ScrollManager() {
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    if (hash) {
+      const target = document.querySelector(hash);
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+    }
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }, [pathname, hash]);
+  return null;
 }
-const Reveal = ({ children, className = "", delay = 0 }) => <motion.div className={className} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-80px" }} transition={{ duration: .8, delay, ease: [0.22, 1, .36, 1] }}>{children}</motion.div>;
-function Marquee() { return <div className="marquee" aria-label="Dasari Events philosophy" data-testid="editorial-marquee"><div className="marquee-track"><span>We tackle every detail</span><b>✦</b><span>We make room for wonder</span><b>✦</b><span>We tackle every detail</span><b>✦</b><span>We make room for wonder</span><b>✦</b></div></div>; }
-function Hero() { const { scrollY } = useScroll(); const y = useTransform(scrollY, [0, 700], [0, 130]); return <section className="hero" data-testid="hero-section"><motion.div className="hero-image" style={{ y, backgroundImage: `url(${images.hero})` }} data-testid="hero-image" /><div className="hero-shade" /><div className="hero-content"><div className="eyebrow hero-eyebrow"><span className="gold-line" /> The wedding planners</div><h1 data-testid="hero-heading"><span className="mask-line"><motion.span initial={{ y: "110%" }} animate={{ y: 0 }} transition={{ duration: .9, delay: .25 }}>Your day.</motion.span></span><span className="mask-line"><motion.span initial={{ y: "110%" }} animate={{ y: 0 }} transition={{ duration: .9, delay: .4 }}>Unforgettable.</motion.span></span></h1><p data-testid="hero-subtitle">From the first spark to the final toast, we create celebrations with a point of view.</p><Link to="/#contact" className="gold-button" data-testid="hero-consultation-button">Begin your story <ArrowUpRight size={16} /></Link></div><div className="hero-meta"><span>Est. 2014</span><span>Weddings · Events · Experiences</span><span className="scroll-note"><ChevronDown size={15} /> Scroll to explore</span></div></section>; }
-function ServicesPreview() { return <section className="section services-preview" data-testid="services-section"><Reveal className="section-heading"><div><div className="eyebrow"><span className="gold-line" /> How we work</div><h2>Details make<br /><em>the difference.</em></h2></div><p>We don’t just plan events. We compose them — with intention, instinct, and a little bit of magic.</p></Reveal><div className="service-grid">{services.map(([number, title, text], index) => <Reveal key={number} delay={index * .1} className="service-card"><span className="service-number">{number}</span><Sparkles size={19} className="service-icon" /><h3>{title}</h3><p>{text}</p><Link to="/services" data-testid={`service-${number}-link`}>Explore service <ArrowUpRight size={14} /></Link></Reveal>)}</div></section>; }
-function PlannerFeature() { return <section className="planner-feature" data-testid="planner-feature"><div className="planner-image-wrap"><img src={images.planner} alt="Elegant wedding table setting" data-testid="planner-image" /><span className="image-caption">A table set for a lifetime</span></div><Reveal className="planner-copy"><div className="eyebrow"><span className="gold-line" /> The Dasari difference</div><h2>Good planning is invisible.<br /><em>Great planning is felt.</em></h2><p>There’s a quiet confidence to a Dasari celebration. Every transition is effortless. Every detail has a reason. You’re free to be fully present in the moment you’ve been waiting for.</p><Link to="/services" className="text-link" data-testid="planner-services-link">Meet your planners <ArrowUpRight size={15} /></Link></Reveal></section>; }
-function GalleryPreview() { return <section className="section gallery-preview" data-testid="gallery-preview"><Reveal className="section-heading"><div><div className="eyebrow"><span className="gold-line" /> Recent work</div><h2>Scenes from<br /><em>the extraordinary.</em></h2></div><Link to="/gallery" className="text-link" data-testid="gallery-view-all-link">View the gallery <ArrowUpRight size={15} /></Link></Reveal><div className="gallery-grid">{images.gallery.slice(0, 3).map((image, i) => <Reveal key={image} delay={i * .1} className={`gallery-tile tile-${i + 1}`}><img src={image} alt={`Dasari celebration ${i + 1}`} data-testid={`gallery-image-${i + 1}`} /><span>Celebration / 0{i + 1}</span></Reveal>)}</div></section>; }
-function InquiryForm() { const [sent, setSent] = useState(false); const [loading, setLoading] = useState(false); const [error, setError] = useState(""); const submit = async (event) => { event.preventDefault(); setLoading(true); setError(""); const form = new FormData(event.currentTarget); try { await axios.post(`${API}/inquiries`, Object.fromEntries(form)); setSent(true); event.currentTarget.reset(); } catch (err) { setError("Something went wrong. Please email us directly and we’ll be in touch."); } finally { setLoading(false); } }; return <div className="inquiry-card" data-testid="inquiry-card">{sent ? <div className="success-state"><div className="success-mark">✦</div><h3>We’ll make room for you.</h3><p>Your note is with our team. Expect a thoughtful reply soon.</p><button onClick={() => setSent(false)} className="text-link" data-testid="new-inquiry-button">Send another inquiry <ArrowUpRight size={15} /></button></div> : <form onSubmit={submit} data-testid="inquiry-form"><div className="form-row"><label>Your name<input name="name" required placeholder="Jane & Alex" data-testid="inquiry-name-input" /></label><label>Email address<input name="email" type="email" required placeholder="hello@example.com" data-testid="inquiry-email-input" /></label></div><div className="form-row"><label>Celebration type<select name="event_type" required defaultValue="" data-testid="inquiry-type-select"><option value="" disabled>Select an occasion</option><option>Wedding</option><option>Private celebration</option><option>Corporate event</option><option>Something else</option></select></label><label>When are you thinking?<input name="event_date" required placeholder="Month / Year" data-testid="inquiry-date-input" /></label></div><label>Tell us the feeling you’re after<textarea name="message" required minLength="10" placeholder="A little about your plans..." data-testid="inquiry-message-input" /></label>{error && <div className="form-error" data-testid="inquiry-error">{error}</div>}<button type="submit" className="gold-button" disabled={loading} data-testid="inquiry-submit-button">{loading ? "Sending..." : "Send your inquiry"} <ArrowUpRight size={16} /></button></form>}</div>; }
-function Contact() { return <section className="contact-section" id="contact" data-testid="contact-section"><div className="contact-intro"><div className="eyebrow"><span className="gold-line" /> Let’s create</div><h2>Tell us<br /><em>everything.</em></h2><p>Have a date in mind or just a feeling? Start there. We’ll take care of the details.</p><div className="contact-links"><a href="mailto:hello@dasarievents.com" data-testid="contact-email-link">hello@dasarievents.com</a><a href="tel:+15550148880" data-testid="contact-phone-link">+1 555 014 8880</a></div></div><InquiryForm /></section>; }
-function Home() { useLenis(); return <><Nav /><main><Hero /><Marquee /><ServicesPreview /><PlannerFeature /><GalleryPreview /><Contact /></main><Footer /></>; }
-function InteriorPage({ type }) { useLenis(); const isServices = type === "Services"; return <><Nav /><main className="interior-page"><div className="interior-hero"><div className="eyebrow"><span className="gold-line" /> Dasari Events / {type}</div><h1>{isServices ? <>The art of<br /><em>the possible.</em></> : <>A little<br /><em>visual diary.</em></>}</h1><p>{isServices ? "Considered planning, styling and production for celebrations with soul." : "A collection of imagined moments, waiting for your story to become real."}</p></div>{isServices ? <section className="section interior-services">{services.map(([number, title, text], index) => <Reveal key={number} className="interior-service-row" delay={index * .1}><span>{number}</span><h2>{title}</h2><p>{text}</p><ArrowUpRight size={20} /></Reveal>)}</section> : <section className="section full-gallery">{images.gallery.map((image, i) => <Reveal key={image} className={`gallery-tile tile-${(i % 3) + 1}`}><img src={image} alt={`Celebration gallery ${i + 1}`} data-testid={`full-gallery-image-${i + 1}`} /><span>Dasari / celebration 0{i + 1}</span></Reveal>)}</section>}<Contact /></main><Footer /></>; }
-function Footer() { return <footer className="footer"><Link to="/" className="wordmark" data-testid="footer-brand-link"><span>Dasari</span><small>Events</small></Link><p>We tackle every detail.</p><span>© 2024 Dasari Events</span></footer>; }
-function App() { return <BrowserRouter><div className="App"><Routes><Route path="/" element={<Home />} /><Route path="/services" element={<InteriorPage type="Services" />} /><Route path="/gallery" element={<InteriorPage type="Gallery" />} /></Routes></div></BrowserRouter>; }
+
+function BrandMark({ size = "nav" }) {
+  return (
+    <Link
+      to="/"
+      className="wordmark"
+      data-testid={size === "footer" ? "footer-brand-link" : "brand-home-link"}
+    >
+      <img
+        src={images.logo}
+        alt="Dasari Events emblem"
+        className={size === "footer" ? "brand-crest brand-crest-sm" : "brand-crest"}
+      />
+      <span>Dasari</span>
+      <small>Events</small>
+    </Link>
+  );
+}
+
+function Nav() {
+  const [open, setOpen] = useState(false);
+  const location = useLocation();
+  const links = [
+    ["Services", "/services"],
+    ["Gallery", "/gallery"],
+    ["Contact", "/#contact"],
+  ];
+
+  return (
+    <header className="site-nav" data-testid="site-navigation">
+      <BrandMark />
+      <nav className={open ? "nav-links is-open" : "nav-links"} data-testid="desktop-navigation">
+        {links.map(([label, href]) => (
+          <Link
+            key={label}
+            to={href}
+            onClick={() => setOpen(false)}
+            className={location.pathname === href ? "active" : ""}
+            data-testid={`nav-${label.toLowerCase()}-link`}
+          >
+            {label}
+          </Link>
+        ))}
+        <Link
+          to="/#contact"
+          onClick={() => setOpen(false)}
+          className="nav-cta"
+          data-testid="nav-consultation-link"
+        >
+          Plan your moment <ArrowUpRight size={15} />
+        </Link>
+      </nav>
+      <button
+        className="menu-button"
+        onClick={() => setOpen(!open)}
+        aria-label="Toggle menu"
+        data-testid="mobile-menu-button"
+      >
+        {open ? <X /> : <Menu />}
+      </button>
+    </header>
+  );
+}
+
+const Reveal = ({ children, className = "", delay = 0 }) => (
+  <motion.div
+    className={className}
+    initial={{ opacity: 0, y: 24 }}
+    whileInView={{ opacity: 1, y: 0 }}
+    viewport={{ once: true, margin: "-80px" }}
+    transition={{ duration: 0.8, delay, ease: [0.22, 1, 0.36, 1] }}
+  >
+    {children}
+  </motion.div>
+);
+
+function Marquee() {
+  return (
+    <div className="marquee" aria-label="Dasari Events philosophy" data-testid="editorial-marquee">
+      <div className="marquee-track">
+        <span>We tackle every detail</span>
+        <b>✦</b>
+        <span>We make room for wonder</span>
+        <b>✦</b>
+        <span>We tackle every detail</span>
+        <b>✦</b>
+        <span>We make room for wonder</span>
+        <b>✦</b>
+      </div>
+    </div>
+  );
+}
+
+function Hero() {
+  const { scrollY } = useScroll();
+  const y = useTransform(scrollY, [0, 700], [0, 130]);
+  return (
+    <section className="hero" data-testid="hero-section">
+      <motion.div
+        className="hero-image"
+        style={{ y, backgroundImage: `url(${images.hero})` }}
+        data-testid="hero-image"
+      />
+      <div className="hero-shade" />
+      <div className="hero-content">
+        <div className="eyebrow hero-eyebrow">
+          <span className="gold-line" /> The wedding planners
+        </div>
+        <h1 data-testid="hero-heading">
+          <span className="mask-line">
+            <motion.span initial={{ y: "110%" }} animate={{ y: 0 }} transition={{ duration: 0.9, delay: 0.25 }}>
+              Your day.
+            </motion.span>
+          </span>
+          <span className="mask-line">
+            <motion.span initial={{ y: "110%" }} animate={{ y: 0 }} transition={{ duration: 0.9, delay: 0.4 }}>
+              Unforgettable.
+            </motion.span>
+          </span>
+        </h1>
+        <p data-testid="hero-subtitle">
+          From the first spark to the final toast, we create celebrations with a point of view.
+        </p>
+        <Link to="/#contact" className="gold-button" data-testid="hero-consultation-button">
+          Begin your story <ArrowUpRight size={16} />
+        </Link>
+      </div>
+      <div className="hero-meta">
+        <span>Nellore · Weddings &amp; Celebrations</span>
+        <span>We tackle every detail</span>
+        <span className="scroll-note">
+          <ChevronDown size={15} /> Scroll to explore
+        </span>
+      </div>
+    </section>
+  );
+}
+
+function ServicesPreview() {
+  return (
+    <section className="section services-preview" data-testid="services-section">
+      <Reveal className="section-heading">
+        <div>
+          <div className="eyebrow">
+            <span className="gold-line" /> How we work
+          </div>
+          <h2>
+            Details make
+            <br />
+            <em>the difference.</em>
+          </h2>
+        </div>
+        <p>We don’t just plan events. We compose them — with intention, instinct, and a little bit of magic.</p>
+      </Reveal>
+      <div className="service-grid">
+        {services.map(([number, title, text], index) => (
+          <Reveal key={number} delay={index * 0.1} className="service-card">
+            <span className="service-number">{number}</span>
+            <Sparkles size={19} className="service-icon" />
+            <h3>{title}</h3>
+            <p>{text}</p>
+            <Link to="/services" data-testid={`service-${number}-link`}>
+              Explore service <ArrowUpRight size={14} />
+            </Link>
+          </Reveal>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function PlannerFeature() {
+  return (
+    <section className="planner-feature" data-testid="planner-feature">
+      <div className="planner-image-wrap">
+        <img src={images.planner} alt="Elegant wedding table setting" data-testid="planner-image" />
+        <span className="image-caption">A table set for a lifetime</span>
+      </div>
+      <Reveal className="planner-copy">
+        <div className="eyebrow">
+          <span className="gold-line" /> The Dasari difference
+        </div>
+        <h2>
+          Good planning is invisible.
+          <br />
+          <em>Great planning is felt.</em>
+        </h2>
+        <p>
+          There’s a quiet confidence to a Dasari celebration. Every transition is effortless. Every detail has a
+          reason. You’re free to be fully present in the moment you’ve been waiting for.
+        </p>
+        <Link to="/services" className="text-link" data-testid="planner-services-link">
+          Meet your planners <ArrowUpRight size={15} />
+        </Link>
+      </Reveal>
+    </section>
+  );
+}
+
+function GalleryPreview() {
+  return (
+    <section className="section gallery-preview" data-testid="gallery-preview">
+      <Reveal className="section-heading">
+        <div>
+          <div className="eyebrow">
+            <span className="gold-line" /> Recent work
+          </div>
+          <h2>
+            Scenes from
+            <br />
+            <em>the extraordinary.</em>
+          </h2>
+        </div>
+        <Link to="/gallery" className="text-link" data-testid="gallery-view-all-link">
+          View the gallery <ArrowUpRight size={15} />
+        </Link>
+      </Reveal>
+      <div className="gallery-grid">
+        {images.gallery.slice(0, 3).map((image, i) => (
+          <Reveal key={image} delay={i * 0.1} className={`gallery-tile tile-${i + 1}`}>
+            <img src={image} alt={`Dasari celebration ${i + 1}`} data-testid={`gallery-image-${i + 1}`} />
+            <span>Celebration / 0{i + 1}</span>
+          </Reveal>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Contact() {
+  return (
+    <section className="contact-section" id="contact" data-testid="contact-section">
+      <div className="contact-intro">
+        <div className="eyebrow">
+          <span className="gold-line" /> Let’s connect
+        </div>
+        <h2>
+          Tell us
+          <br />
+          <em>everything.</em>
+        </h2>
+        <p>Have a date in mind or just a feeling? Call us directly, message on WhatsApp, or visit our studio.</p>
+        <div className="contact-details">
+          <div className="contact-detail-item">
+            <span className="detail-label">Phone &amp; WhatsApp</span>
+            <a href={CONTACT.phoneHref} data-testid="contact-phone-link">
+              {CONTACT.phoneDisplay}
+            </a>
+          </div>
+          <div className="contact-detail-item">
+            <span className="detail-label">Studio Address</span>
+            <span className="detail-value" data-testid="contact-address-text">
+              {CONTACT.address}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <Reveal className="contact-concierge-card" data-testid="contact-concierge-card">
+        <div className="concierge-header">
+          <img
+            src={images.logo}
+            alt="Dasari Events — The Wedding Planners"
+            className="concierge-logo"
+            data-testid="contact-official-logo"
+          />
+          <div>
+            <span className="concierge-kicker">The Wedding Planners</span>
+            <h3>Dasari Events</h3>
+            <p className="concierge-motto">“We tackle every detail”</p>
+          </div>
+        </div>
+
+        <div className="concierge-actions">
+          <a href={CONTACT.phoneHref} className="gold-button concierge-btn" data-testid="contact-call-button">
+            <span className="btn-label">
+              <Phone size={15} /> Call {CONTACT.phoneDisplay}
+            </span>
+            <ArrowUpRight size={16} />
+          </a>
+          <a
+            href={CONTACT.whatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="whatsapp-button concierge-btn"
+            data-testid="contact-whatsapp-button"
+          >
+            <span className="btn-label">
+              <MessageCircle size={15} /> Chat on WhatsApp
+            </span>
+            <ArrowUpRight size={16} />
+          </a>
+        </div>
+
+        <div className="concierge-address" data-testid="concierge-address-box">
+          <MapPin size={16} />
+          <div>
+            <span>Visit our studio</span>
+            <strong>{CONTACT.address}</strong>
+          </div>
+        </div>
+      </Reveal>
+    </section>
+  );
+}
+
+function Home() {
+  useLenis();
+  return (
+    <>
+      <Nav />
+      <main>
+        <Hero />
+        <Marquee />
+        <ServicesPreview />
+        <PlannerFeature />
+        <GalleryPreview />
+        <Contact />
+      </main>
+      <Footer />
+    </>
+  );
+}
+
+function InteriorPage({ type }) {
+  useLenis();
+  const isServices = type === "Services";
+  return (
+    <>
+      <Nav />
+      <main className="interior-page">
+        <div className="interior-hero">
+          <div className="eyebrow">
+            <span className="gold-line" /> Dasari Events / {type}
+          </div>
+          <h1>
+            {isServices ? (
+              <>
+                The art of
+                <br />
+                <em>the possible.</em>
+              </>
+            ) : (
+              <>
+                A little
+                <br />
+                <em>visual diary.</em>
+              </>
+            )}
+          </h1>
+          <p>
+            {isServices
+              ? "Considered planning, styling and production for celebrations with soul."
+              : "A collection of imagined moments, waiting for your story to become real."}
+          </p>
+        </div>
+        {isServices ? (
+          <section className="section interior-services">
+            {services.map(([number, title, text], index) => (
+              <Reveal key={number} className="interior-service-row" delay={index * 0.1}>
+                <span>{number}</span>
+                <h2>{title}</h2>
+                <p>{text}</p>
+                <ArrowUpRight size={20} />
+              </Reveal>
+            ))}
+          </section>
+        ) : (
+          <section className="section full-gallery">
+            {images.gallery.map((image, i) => (
+              <Reveal key={image} className={`gallery-tile tile-${(i % 3) + 1}`}>
+                <img
+                  src={image}
+                  alt={`Celebration gallery ${i + 1}`}
+                  data-testid={`full-gallery-image-${i + 1}`}
+                />
+                <span>Dasari / celebration 0{i + 1}</span>
+              </Reveal>
+            ))}
+          </section>
+        )}
+        <Contact />
+      </main>
+      <Footer />
+    </>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="footer">
+      <div className="footer-main">
+        <BrandMark size="footer" />
+        <p>We tackle every detail.</p>
+        <span>{CONTACT.address}</span>
+      </div>
+      <div className="footer-legal" data-testid="footer-legal-notice">
+        © {new Date().getFullYear()} Dasari Events™. All rights reserved. “Dasari Events”, “The Wedding Planners”,
+        and the Dasari Events emblem are the intellectual property and trademarks of Dasari Events. Unauthorized
+        reproduction or commercial use is prohibited.
+      </div>
+    </footer>
+  );
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <ScrollManager />
+      <div className="App">
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/services" element={<InteriorPage type="Services" />} />
+          <Route path="/gallery" element={<InteriorPage type="Gallery" />} />
+        </Routes>
+      </div>
+    </BrowserRouter>
+  );
+}
+
 export default App;
