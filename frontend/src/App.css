@@ -123,8 +123,8 @@ body {
 }
 
 .hero {
-  min-height: 760px;
-  height: 100vh;
+  min-height: 600px;
+  height: 100svh;
   max-height: 980px;
   position: relative;
   overflow: hidden;
@@ -151,8 +151,8 @@ body {
 .hero-content {
   position: relative;
   z-index: 1;
-  width: min(100%, 860px);
-  padding: 0 clamp(24px, 10vw, 156px) 124px;
+  width: min(100%, 1200px);
+  padding: 0 clamp(24px, 6vw, 96px) clamp(88px, 11vh, 124px);
 }
 
 .eyebrow {
@@ -178,8 +178,8 @@ body {
 
 .hero h1,
 .interior-hero h1 {
-  font: 400 clamp(66px, 10vw, 148px)/0.82 "Playfair Display", serif;
-  letter-spacing: -0.065em;
+  font: 400 clamp(44px, 8.2vw, 122px)/1.02 "Playfair Display", serif;
+  letter-spacing: -0.05em;
   margin: 0;
   color: var(--ivory);
 }
@@ -191,12 +191,14 @@ h2 em {
   font-style: italic;
   font-family: "Cormorant Garamond", serif;
   font-weight: 500;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.04em;
 }
 
 .mask-line {
   display: block;
   overflow: hidden;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
 }
 
 .mask-line span {
@@ -813,15 +815,15 @@ h2 em {
   }
 
   .hero {
-    min-height: 680px;
+    min-height: 580px;
   }
 
   .hero-content {
-    padding: 0 22px 105px;
+    padding: 0 20px 92px;
   }
 
   .hero h1 {
-    font-size: 70px;
+    font-size: clamp(38px, 11.2vw, 60px);
   }
 
   .hero-content p {
@@ -920,7 +922,7 @@ h2 em {
   }
 
   .interior-hero h1 {
-    font-size: 70px;
+    font-size: clamp(40px, 11.2vw, 64px);
   }
 
   .interior-service-row {
